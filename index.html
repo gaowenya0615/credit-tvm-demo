@@ -7,14 +7,14 @@
 <style>
 :root {
   color-scheme: light;
-  --ink: #152a2c;
-  --mute: #536965;
-  --teal: #087467;
-  --dark: #0d2a29;
+  --ink: #2b2142;
+  --mute: #655b78;
+  --accent: #6943a5;
+  --dark: #31224c;
   --gold: #c5833b;
-  --line: #dbe6e0;
-  --wash: #eff7f3;
-  --paper: #f5f7f4;
+  --line: #e1d7ef;
+  --wash: #f4eefd;
+  --paper: #f2e9fb;
   font: 14px/1.5 "Microsoft YaHei UI", "Noto Sans CJK SC", "PingFang SC", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -24,23 +24,23 @@ button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:focus-visible {
-  outline: 2px solid #249e8b; outline-offset: 2px;
+  outline: 2px solid #8860c6; outline-offset: 2px;
 }
 .shell { display: grid; grid-template-columns: 214px minmax(0, 1fr); min-height: 100vh; }
-.rail { height: 100vh; position: sticky; top: 0; padding: 30px 16px 22px; background: var(--dark); color: #f3f8f4; display: flex; flex-direction: column; }
+.rail { height: 100vh; position: sticky; top: 0; padding: 30px 16px 22px; background: var(--dark); color: #fbf7ff; display: flex; flex-direction: column; }
 .brand { display: flex; gap: 11px; align-items: center; margin: 0 4px 35px; white-space: nowrap; }
 .brand strong { display: block; font-size: 18px; letter-spacing: 1px; }
-.brand small { display: block; color: #b4cbc3; font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
-.mark { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 9px; background: #19544c; }
-.mark span { width: 4px; border-radius: 2px; background: #b0eddb; height: 9px; }
+.brand small { display: block; color: #d3c5e9; font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
+.mark { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 9px; background: #523a77; }
+.mark span { width: 4px; border-radius: 2px; background: #e3d3fa; height: 9px; }
 .mark span:nth-child(2) { height: 14px; }
 .mark span:nth-child(3) { height: 21px; }
 nav { display: grid; gap: 6px; }
-nav button { position: relative; background: transparent; border: 0; border-radius: 8px; text-align: left; color: #c4d5ce; padding: 11px 12px 11px 18px; }
-nav button[aria-selected=true], nav button:hover { background: #1a4a43; color: #fff; }
-nav button[aria-selected=true]::before { content: ""; position: absolute; left: 6px; top: 13px; bottom: 13px; width: 3px; border-radius: 3px; background: #81dbc3; }
-.rail-foot { margin: auto 4px 0; border-top: 1px solid #31514c; padding-top: 15px; color: #c6d6d0; font-size: 12px; }
-.dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 100%; background: #8cddc5; }
+nav button { position: relative; background: transparent; border: 0; border-radius: 8px; text-align: left; color: #e1d6f1; padding: 11px 12px 11px 18px; }
+nav button[aria-selected=true], nav button:hover { background: #4d376e; color: #fff; }
+nav button[aria-selected=true]::before { content: ""; position: absolute; left: 6px; top: 13px; bottom: 13px; width: 3px; border-radius: 3px; background: #c8a9f7; }
+.rail-foot { margin: auto 4px 0; border-top: 1px solid #594575; padding-top: 15px; color: #e3d6f0; font-size: 12px; }
+.dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 100%; background: #c9adf2; }
 main { min-width: 0; width: 100%; max-width: 1490px; margin-inline: auto; padding: 29px 31px 36px; }
 header, .result-head, .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 header { margin-bottom: 21px; }
@@ -51,47 +51,47 @@ h3 { font-size: 14px; }
 header p,.result-head p { margin-top: 6px; color: var(--mute); }
 .result-head p { font-size: 12px; }
 .work-grid { display: grid; grid-template-columns: minmax(255px, 303px) minmax(0, 1fr); gap: 15px; align-items: stretch; }
-.card { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 13px; padding: 18px; box-shadow: 0 3px 12px #123b2f06; }
+.card { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 13px; padding: 18px; box-shadow: 0 3px 12px #492a740c; }
 .fields { display: grid; align-content: start; gap: 12px; }
 .fields h2 { margin-bottom: 2px; }
 label { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 650; }
-input, select, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #cbdad4; border-radius: 7px; background: #fcfdfc; padding: 8px 9px; line-height: 1.4; color: var(--ink); font-weight: normal; }
+input, select, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #d8cae8; border-radius: 7px; background: #fdfaff; padding: 8px 9px; line-height: 1.4; color: var(--ink); font-weight: normal; }
 textarea { resize: vertical; font: 13px/1.45 Consolas, monospace; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .hint { font-size: 12px; color: var(--mute); }
 .primary, .secondary { border-radius: 7px; padding: 8px 12px; white-space: nowrap; font-weight: 680; }
-.primary { background: var(--teal); color: white; border: 1px solid var(--teal); }
-.primary:hover { background: #095f55; }
-.secondary { background: #f7fbf8; border: 1px solid #c9ddd4; color: #14584f; }
-.secondary:hover { background: #e8f5ed; }
+.primary { background: var(--accent); color: white; border: 1px solid var(--accent); }
+.primary:hover { background: #553388; }
+.secondary { background: #fbf7ff; border: 1px solid #d8c7ec; color: #553587; }
+.secondary:hover { background: #eee4fa; }
 .transfer { margin-top: -5px; }
 .error { padding: 8px 10px; font-size: 12px; border-radius: 6px; color: #8f321d; background: #fff1e9; border: 1px solid #f0c8b7; }
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 15px 0 16px; }
 .metric { background: var(--wash); padding: 10px; border-radius: 8px; min-width: 0; }
-.metric:last-child { background: #dff2e9; }
-.metric span { display: block; font-size: 12px; color: #355c54; }
-.metric strong { display: block; margin-top: 2px; color: #0b4d43; font: 710 clamp(15px, 1.80vw, 27px)/1.2 "Segoe UI", "Noto Sans", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric:last-child { background: #ebdcfc; }
+.metric span { display: block; font-size: 12px; color: #5e4881; }
+.metric strong { display: block; margin-top: 2px; color: #50317d; font: 710 clamp(15px, 1.80vw, 27px)/1.2 "Segoe UI", "Noto Sans", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .chart-head span { font-size: 11px; color: var(--mute); white-space: nowrap; }
 .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 7px; margin-right: 3px; }
-.teal { background: #168671; }
+.violet { background: #8658bf; }
 .gold { background: #c5833b; }
 canvas { display: block; width: 100%; height: 195px; margin: 4px 0; }
 .table-card { margin-top: 15px; }
 .table-scroll { overflow: auto; max-height: 285px; margin-top: 10px; }
 table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-th,td { padding: 8px 10px; border-bottom: 1px solid #ecf1ed; }
+th,td { padding: 8px 10px; border-bottom: 1px solid #f0eaf5; }
 th:first-child,td:first-child { text-align: left; }
-thead { position: sticky; top: 0; background: #ecf4f0; z-index: 1; }
-th { font-size: 12px; color: #3d5a53; }
-tr:nth-child(even) td { background: #fafcfb; }
-tfoot td { font-weight: 700; background: #f0f7f3; }
+thead { position: sticky; top: 0; background: #f0e8fa; z-index: 1; }
+th { font-size: 12px; color: #584670; }
+tr:nth-child(even) td { background: #fcf9ff; }
+tfoot td { font-weight: 700; background: #f5effc; }
 .source, .callout { padding: 10px 12px; border-radius: 8px; background: var(--wash); }
 .details { margin: 4px 0 15px; }
-.details div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e9f0eb; }
+.details div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eee7f5; }
 .details dt { color: var(--mute); }
 .details dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
-.callout p { margin-top: 3px; font-size: 13px; color: #345a50; }
-.signal { border-radius: 6px; padding: 5px 9px; white-space: nowrap; font-weight: 700; background: #dff2e9; color: #11584a; }
+.callout p { margin-top: 3px; font-size: 13px; color: #574172; }
+.signal { border-radius: 6px; padding: 5px 9px; white-space: nowrap; font-weight: 700; background: #ebdcfc; color: #563483; }
 .signal.fail { background: #fff0df; color: #864510; }
 @media (max-width: 1120px) {
   .shell { grid-template-columns: 178px minmax(0, 1fr); }
@@ -152,7 +152,7 @@ tfoot td { font-weight: 700; background: #f0f7f3; }
         <article class="card result">
           <div class="result-head"><div><h2>还款概览</h2><p id="loanSummary"></p></div><button class="secondary" id="goCheck">校验利率</button></div>
           <div class="metrics" id="loanMetrics"></div>
-          <div class="chart-head"><h3>各期还款构成</h3><span><i class="swatch teal"></i>本金 <i class="swatch gold"></i>利息</span></div>
+          <div class="chart-head"><h3>各期还款构成</h3><span><i class="swatch violet"></i>本金 <i class="swatch gold"></i>利息</span></div>
           <canvas id="loanChart" role="img" aria-label="各期还款本金和利息堆叠柱状图"></canvas>
           <p class="hint" id="loanNote"></p>
         </article>
@@ -187,7 +187,7 @@ tfoot td { font-weight: 700; background: #f0f7f3; }
         <article class="card result">
           <div class="result-head"><div><h2>估值结果</h2><p id="valueSummary"></p></div></div>
           <div class="metrics" id="valueMetrics"></div>
-          <div class="chart-head"><h3>折现后现金流</h3><span><i class="swatch teal"></i>净流入 <i class="swatch gold"></i>净流出</span></div>
+          <div class="chart-head"><h3>折现后现金流</h3><span><i class="swatch violet"></i>净流入 <i class="swatch gold"></i>净流出</span></div>
           <canvas id="valueChart" role="img" aria-label="各时点折现值正负柱状图"></canvas>
           <p class="hint" id="valueNote"></p>
         </article>
@@ -530,18 +530,18 @@ function draw(canvas, entries, type) {
   ctx.textBaseline = 'middle';
   const ticks = max === min ? [0] : [max, max * 0.5, 0, min * 0.5, min];
   for (const v of new Set(ticks)) {
-    ctx.strokeStyle = v === 0 ? '#9eb9af' : '#e7eeea';
+    ctx.strokeStyle = v === 0 ? '#b9a7d1' : '#eae2f3';
     ctx.beginPath();
     ctx.moveTo(left, y(v));
     ctx.lineTo(right, y(v));
     ctx.stroke();
-    ctx.fillStyle = '#526c64';
+    ctx.fillStyle = '#695981';
     ctx.fillText((Math.abs(v) >= 1e12 ? v.toExponential(1) : compact.format(v)), left - 7, Math.max(6, y(v)));
   }
   for (const [k, row] of entries.entries()) {
     const x = left + (k + 0.5) * spacing - barWidth / 2;
     if (row.a) {
-      ctx.fillStyle = row.a > 0 ? '#168671' : '#c5833b';
+      ctx.fillStyle = row.a > 0 ? '#8658bf' : '#c5833b';
       ctx.fillRect(x, Math.min(y(0), y(row.a)), barWidth, Math.abs(y(0) - y(row.a)));
     }
     if (type === 'loan' && row.b) {
@@ -549,7 +549,7 @@ function draw(canvas, entries, type) {
       ctx.fillRect(x, y(row.a + row.b), barWidth, y(row.a) - y(row.a + row.b));
     }
   }
-  ctx.fillStyle = '#526c64';
+  ctx.fillStyle = '#695981';
   ctx.textAlign = 'center';
   const maxLabels = Math.min(7, Math.max(2, Math.floor((right - left) / 56)));
   const indices = Array.from({ length: maxLabels }, (_, k) => Math.round(k * (entries.length - 1) / (maxLabels - 1)));
