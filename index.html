@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>货币时间价值分析工具</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #152a2c;
+  --mute: #536965;
+  --teal: #087467;
+  --dark: #0d2a29;
+  --gold: #c5833b;
+  --line: #dbe6e0;
+  --wash: #eff7f3;
+  --paper: #f5f7f4;
+  font: 14px/1.5 "Microsoft YaHei UI", "Noto Sans CJK SC", "PingFang SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:focus-visible {
+  outline: 2px solid #249e8b; outline-offset: 2px;
+}
+.shell { display: grid; grid-template-columns: 214px minmax(0, 1fr); min-height: 100vh; }
+.rail { height: 100vh; position: sticky; top: 0; padding: 30px 16px 22px; background: var(--dark); color: #f3f8f4; display: flex; flex-direction: column; }
+.brand { display: flex; gap: 11px; align-items: center; margin: 0 4px 35px; white-space: nowrap; }
+.brand strong { display: block; font-size: 18px; letter-spacing: 1px; }
+.brand small { display: block; color: #b4cbc3; font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
+.mark { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding-bottom: 9px; background: #19544c; }
+.mark span { width: 4px; border-radius: 2px; background: #b0eddb; height: 9px; }
+.mark span:nth-child(2) { height: 14px; }
+.mark span:nth-child(3) { height: 21px; }
+nav { display: grid; gap: 6px; }
+nav button { position: relative; background: transparent; border: 0; border-radius: 8px; text-align: left; color: #c4d5ce; padding: 11px 12px 11px 18px; }
+nav button[aria-selected=true], nav button:hover { background: #1a4a43; color: #fff; }
+nav button[aria-selected=true]::before { content: ""; position: absolute; left: 6px; top: 13px; bottom: 13px; width: 3px; border-radius: 3px; background: #81dbc3; }
+.rail-foot { margin: auto 4px 0; border-top: 1px solid #31514c; padding-top: 15px; color: #c6d6d0; font-size: 12px; }
+.dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 100%; background: #8cddc5; }
+main { min-width: 0; width: 100%; max-width: 1490px; margin-inline: auto; padding: 29px 31px 36px; }
+header, .result-head, .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+header { margin-bottom: 21px; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(25px, 3vw, 36px); line-height: 1.23; letter-spacing: .02em; }
+h2 { font-size: 19px; line-height: 1.35; font-weight: 730; }
+h3 { font-size: 14px; }
+header p,.result-head p { margin-top: 6px; color: var(--mute); }
+.result-head p { font-size: 12px; }
+.work-grid { display: grid; grid-template-columns: minmax(255px, 303px) minmax(0, 1fr); gap: 15px; align-items: stretch; }
+.card { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 13px; padding: 18px; box-shadow: 0 3px 12px #123b2f06; }
+.fields { display: grid; align-content: start; gap: 12px; }
+.fields h2 { margin-bottom: 2px; }
+label { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 650; }
+input, select, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #cbdad4; border-radius: 7px; background: #fcfdfc; padding: 8px 9px; line-height: 1.4; color: var(--ink); font-weight: normal; }
+textarea { resize: vertical; font: 13px/1.45 Consolas, monospace; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.hint { font-size: 12px; color: var(--mute); }
+.primary, .secondary { border-radius: 7px; padding: 8px 12px; white-space: nowrap; font-weight: 680; }
+.primary { background: var(--teal); color: white; border: 1px solid var(--teal); }
+.primary:hover { background: #095f55; }
+.secondary { background: #f7fbf8; border: 1px solid #c9ddd4; color: #14584f; }
+.secondary:hover { background: #e8f5ed; }
+.transfer { margin-top: -5px; }
+.error { padding: 8px 10px; font-size: 12px; border-radius: 6px; color: #8f321d; background: #fff1e9; border: 1px solid #f0c8b7; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 15px 0 16px; }
+.metric { background: var(--wash); padding: 10px; border-radius: 8px; min-width: 0; }
+.metric:last-child { background: #dff2e9; }
+.metric span { display: block; font-size: 12px; color: #355c54; }
+.metric strong { display: block; margin-top: 2px; color: #0b4d43; font: 710 clamp(15px, 1.80vw, 27px)/1.2 "Segoe UI", "Noto Sans", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.chart-head span { font-size: 11px; color: var(--mute); white-space: nowrap; }
+.swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 7px; margin-right: 3px; }
+.teal { background: #168671; }
+.gold { background: #c5833b; }
+canvas { display: block; width: 100%; height: 195px; margin: 4px 0; }
+.table-card { margin-top: 15px; }
+.table-scroll { overflow: auto; max-height: 285px; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th,td { padding: 8px 10px; border-bottom: 1px solid #ecf1ed; }
+th:first-child,td:first-child { text-align: left; }
+thead { position: sticky; top: 0; background: #ecf4f0; z-index: 1; }
+th { font-size: 12px; color: #3d5a53; }
+tr:nth-child(even) td { background: #fafcfb; }
+tfoot td { font-weight: 700; background: #f0f7f3; }
+.source, .callout { padding: 10px 12px; border-radius: 8px; background: var(--wash); }
+.details { margin: 4px 0 15px; }
+.details div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e9f0eb; }
+.details dt { color: var(--mute); }
+.details dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+.callout p { margin-top: 3px; font-size: 13px; color: #345a50; }
+.signal { border-radius: 6px; padding: 5px 9px; white-space: nowrap; font-weight: 700; background: #dff2e9; color: #11584a; }
+.signal.fail { background: #fff0df; color: #864510; }
+@media (max-width: 1120px) {
+  .shell { grid-template-columns: 178px minmax(0, 1fr); }
+  main { padding-inline: 20px; }
+  .work-grid { grid-template-columns: minmax(235px, 260px) minmax(0, 1fr); }
+  .card { padding: 14px; }
+}
+@media (max-width: 880px) {
+  .shell { display: block; }
+  .rail { position: static; height: auto; padding: 10px 14px; flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { margin: 0 7px 0 0; }
+  nav { display: flex; flex-wrap: wrap; }
+  nav button { padding: 8px 10px 8px 14px; }
+  nav button[aria-selected=true]::before { left: 4px; top: 9px; bottom: 9px; }
+  .rail-foot { display: none; }
+}
+@media (max-width: 650px) {
+  .work-grid { display: block; }
+  .result { margin-top: 12px; }
+  header { align-items: flex-start; flex-direction: column; }
+  main { padding: 18px 12px; }
+  .metrics { margin-block: 11px; }
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><div class="mark" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>信贷试算台</strong><small>货币时间价值</small></div></div>
+    <nav aria-label="功能导航" role="tablist" aria-orientation="vertical">
+      <button id="tab-loan" role="tab" aria-controls="loan" aria-selected="true" data-panel="loan">还款计划</button>
+      <button id="tab-value" role="tab" aria-controls="value" aria-selected="false" data-panel="value" tabindex="-1">现金流估值</button>
+      <button id="tab-check" role="tab" aria-controls="check" aria-selected="false" data-panel="check" tabindex="-1">利率一致性校验</button>
+    </nav>
+    <div class="rail-foot"><span class="dot"></span>离线试算 · 人民币</div>
+  </aside>
+  <main>
+    <section id="loan" role="tabpanel" aria-labelledby="tab-loan">
+      <header><div><h1>还款计划</h1><p>比较三种还款方式，查看期限内的现金流与实际融资成本。</p></div><button class="secondary" id="loanSample">载入贷款示例</button></header>
+      <div class="work-grid">
+        <form id="loanForm" class="card fields" autocomplete="off" novalidate>
+          <h2>贷款参数</h2>
+          <label>贷款本金（元）<input name="principal" value="100000" inputmode="decimal" autocomplete="off"></label>
+          <div class="pair">
+            <label>名义年率（%）<input name="nominal" value="6" inputmode="decimal" autocomplete="off"></label>
+            <label>总期数<input name="periods" value="24" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="pair">
+            <label>还款频率<select name="frequency"><option value="12">每月</option><option value="4">每季</option><option value="2">每半年</option><option value="1">每年</option></select></label>
+            <label>放款扣费（元）<input name="fee" value="1500" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <label>还款方式<select name="method"><option value="annuity">等额本息</option><option value="principal">等额本金</option><option value="bullet">按期付息、到期还本</option></select></label>
+          <p class="hint">放款扣费从第 0 期到账金额扣除。以期末还款计息。</p>
+          <div class="error" id="loanError" role="status" hidden></div>
+          <button class="primary" type="submit">生成还款计划</button>
+        </form>
+        <article class="card result">
+          <div class="result-head"><div><h2>还款概览</h2><p id="loanSummary"></p></div><button class="secondary" id="goCheck">校验利率</button></div>
+          <div class="metrics" id="loanMetrics"></div>
+          <div class="chart-head"><h3>各期还款构成</h3><span><i class="swatch teal"></i>本金 <i class="swatch gold"></i>利息</span></div>
+          <canvas id="loanChart" role="img" aria-label="各期还款本金和利息堆叠柱状图"></canvas>
+          <p class="hint" id="loanNote"></p>
+        </article>
+      </div>
+      <article class="card table-card">
+        <div class="result-head"><div><h2>逐期还款明细</h2><p>金额单位为元。逐期余额与本金均精确到分。</p></div><button id="exportLoan" class="secondary">导出 CSV</button></div>
+        <div class="table-scroll" tabindex="0" aria-label="滚动查看全部还款明细"><table><thead><tr><th>期数</th><th>期初本金</th><th>偿还本金</th><th>利息</th><th>应还合计</th><th>期末本金</th></tr></thead><tbody id="loanTable"></tbody><tfoot id="loanTotals"></tfoot></table></div>
+      </article>
+    </section>
+    <section id="value" role="tabpanel" aria-labelledby="tab-value" hidden>
+      <header><div><h1>现金流估值</h1><p>将不同期数的收支统一折算到第 0 期，也可查看指定时点的等价终值。</p></div><button class="secondary" id="valueSample">载入估值示例</button></header>
+      <div class="work-grid">
+        <form id="valueForm" class="card fields" autocomplete="off" novalidate>
+          <h2>估值参数</h2>
+          <label>分期现金流<textarea name="flows" spellcheck="false" rows="6">0 -10000
+1 4000
+2 4000
+3 4000</textarea></label>
+          <p class="hint">每行输入“期数 金额”。收入用正数，支出用负数。同一期会合并，缺期按 0 处理。</p>
+          <div class="pair">
+            <label>折现年率（%）<input name="discount" value="8" inputmode="decimal"></label>
+            <label>利率口径<select name="rateMode"><option value="effective">有效年率</option><option value="nominal">名义年率</option></select></label>
+          </div>
+          <div class="pair">
+            <label>每年计息期数<select name="frequency"><option value="1">1 · 每年</option><option value="2">2 · 每半年</option><option value="4">4 · 每季</option><option value="12">12 · 每月</option></select></label>
+            <label>终值时点（期）<input name="horizon" value="3" inputmode="numeric"></label>
+          </div>
+          <div class="error" id="valueError" role="status" hidden></div>
+          <button class="primary" type="submit">计算现值与终值</button>
+          <button class="secondary transfer" id="importLoan" type="button">带入借款人现金流</button>
+        </form>
+        <article class="card result">
+          <div class="result-head"><div><h2>估值结果</h2><p id="valueSummary"></p></div></div>
+          <div class="metrics" id="valueMetrics"></div>
+          <div class="chart-head"><h3>折现后现金流</h3><span><i class="swatch teal"></i>净流入 <i class="swatch gold"></i>净流出</span></div>
+          <canvas id="valueChart" role="img" aria-label="各时点折现值正负柱状图"></canvas>
+          <p class="hint" id="valueNote"></p>
+        </article>
+      </div>
+      <article class="card table-card">
+        <div class="result-head"><div><h2>现金流折现明细</h2><p>同一期的记录已按净额合并。</p></div><button id="exportValue" class="secondary">导出 CSV</button></div>
+        <div class="table-scroll" tabindex="0" aria-label="滚动查看折现明细"><table><thead><tr><th>期数</th><th>净现金流（元）</th><th>折现因子</th><th>现值（元）</th></tr></thead><tbody id="valueTable"></tbody></table></div>
+      </article>
+    </section>
+    <section id="check" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <header><div><h1>利率一致性校验</h1><p>以借款人实际收付为基础，将报价与现金流隐含成本统一到有效年率口径。</p></div><button class="secondary" id="backLoan">查看还款计划</button></header>
+      <div class="work-grid">
+        <form id="checkForm" class="card fields" autocomplete="off" novalidate>
+          <h2>待核对的报价</h2>
+          <p class="hint source" id="checkSource"></p>
+          <label>报价年率（%）<input name="quote" value="6" inputmode="decimal"></label>
+          <label>报价口径<select name="quoteMode"><option value="nominal">名义年率</option><option value="effective">有效年率</option></select></label>
+          <label>允许偏差（基点）<input name="tolerance" value="0.5" inputmode="decimal"></label>
+          <p class="hint">1 基点 = 0.01 个百分点。报价按当前还款频率换算。</p>
+          <div class="error" id="checkError" role="status" hidden></div>
+          <button class="primary" type="submit">校验报价</button>
+          <button class="secondary transfer" id="fillCost" type="button">填入测算有效年率</button>
+        </form>
+        <article class="card result check-result">
+          <div class="result-head"><div><h2>校验结果</h2><p>年率差 = 实际融资成本 − 报价有效年率</p></div><span class="signal" id="quoteStatus"></span></div>
+          <div class="metrics" id="checkMetrics"></div>
+          <dl id="checkDetails" class="details"></dl>
+          <div class="callout"><strong>如何解读</strong><p id="checkExplain"></p></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+// Amounts in the amortization schedule are integer cents.
+(function (root) {
+  'use strict';
+  const frequencies = [1, 2, 4, 12];
+  const methods = { annuity: '等额本息', principal: '等额本金', bullet: '按期付息、到期还本' };
+
+  function decimal(value, label) {
+    const normalized = String(value).normalize('NFKC').trim();
+    const valid = /^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/;
+    if (!valid.test(normalized) || !Number.isFinite(Number(normalized.replace(/,/g, '')))) {
+      throw new Error(label + '请输入有效数字，可用规范千分位。');
+    }
+    return Number(normalized.replace(/,/g, ''));
+  }
+
+  function bounded(value, min, max, label) {
+    const result = decimal(value, label);
+    if (result < min || result > max) throw new Error(label + '范围为 ' + min + ' 至 ' + max + '。');
+    return result;
+  }
+
+  function toCents(amount) {
+    const magnitude = Math.abs(amount) * 100;
+    const epsilon = Number.EPSILON * Math.max(1, magnitude) * 2;
+    return Math.sign(amount) * Math.round(magnitude + epsilon);
+  }
+
+  function moneyInput(value, min, max, label) {
+    const parsed = bounded(value, min, max, label);
+    const cents = toCents(parsed);
+    if (Math.abs(parsed - cents / 100) > Number.EPSILON * Math.max(1, Math.abs(parsed)) * 2) {
+      throw new Error(label + '最多保留两位小数。');
+    }
+    return cents;
+  }
+
+  function frequency(value) {
+    const m = Number(value);
+    if (!frequencies.includes(m)) throw new Error('请选择有效的每年期数。');
+    return m;
+  }
+
+  function rate(percent, mode, m) {
+    const annual = bounded(percent, -99, 300, '年利率') / 100;
+    if (mode === 'nominal') return annual / m;
+    if (mode === 'effective') return Math.expm1(Math.log1p(annual) / m);
+    throw new Error('请选择利率口径。');
+  }
+
+  const annualize = (i, m) => Math.expm1(m * Math.log1p(i));
+
+  function npv(flows, i) {
+    let sum = 0;
+    let correction = 0;
+    const logGross = Math.log1p(i);
+    for (const { t, amount } of flows) {
+      if (!amount) continue;
+      const term = amount * Math.exp(-t * logGross);
+      const adjusted = term - correction;
+      const updated = sum + adjusted;
+      correction = (updated - sum) - adjusted;
+      sum = updated;
+    }
+    return sum;
+  }
+
+  // For one sign change, polynomial sign at positive discount factors
+  // identifies a unique root. Horner's rule avoids huge intermediate factors.
+  function irr(flows) {
+    const nonzero = flows.filter(row => row.amount !== 0).sort((a, b) => a.t - b.t);
+    if (nonzero.length < 2) return { reason: 'IRR 至少需要两个非零时点，并含正、负金额。' };
+    let changes = 0;
+    for (let k = 1; k < nonzero.length; k++) {
+      if (Math.sign(nonzero[k].amount) !== Math.sign(nonzero[k - 1].amount)) changes++;
+    }
+    if (!changes) return { reason: '现金流没有异号金额，无法得到 IRR。' };
+    if (changes > 1) return { reason: '现金流有 ' + changes + ' 次符号变化，可能出现多根或无根，本工具不报单一 IRR。' };
+    const first = nonzero[0].t;
+    const last = nonzero[nonzero.length - 1].t;
+    const coefficients = Array(last - first + 1).fill(0);
+    nonzero.forEach(row => { coefficients[row.t - first] = row.amount; });
+
+    function signAt(logGross) {
+      const factor = Math.exp(-Math.abs(logGross));
+      let sum = 0;
+      if (logGross >= 0) {
+        for (let j = coefficients.length - 1; j >= 0; j--) sum = sum * factor + coefficients[j];
+      } else {
+        for (const coefficient of coefficients) sum = sum * factor + coefficient;
+      }
+      return Math.sign(sum);
+    }
+
+    let low = -40;
+    let high = 40;
+    const lowSign = signAt(low);
+    for (let k = 0; k < 110; k++) {
+      const middle = (low + high) / 2;
+      const sign = signAt(middle);
+      if (sign === 0 || middle === low || middle === high) {
+        low = high = middle;
+        break;
+      }
+      if (sign === lowSign) low = middle;
+      else high = middle;
+    }
+    const periodic = Math.expm1((low + high) / 2);
+    if (periodic <= -1 || !Number.isFinite(npv(flows, periodic))) {
+      return { reason: 'IRR 超出可可靠复算的数值范围。' };
+    }
+    return { periodic };
+  }
+
+  function loan(input) {
+    const principal = moneyInput(input.principal, 100, 100000000, '贷款本金');
+    const fees = moneyInput(input.fee, 0, principal / 100, '放款扣费');
+    if (fees >= principal) throw new Error('放款扣费须严格小于贷款本金。');
+    const m = frequency(input.frequency);
+    const n = bounded(input.periods, 1, 600, '总期数');
+    if (!Number.isInteger(n)) throw new Error('总期数须为整数。');
+    const nominal = bounded(input.nominal, 0, 100, '合同名义年率') / 100;
+    const method = input.method;
+    if (!Object.prototype.hasOwnProperty.call(methods, method)) throw new Error('请选择还款方式。');
+
+    const i = nominal / m;
+    const logGross = Math.log1p(i);
+    const denominator = -Math.expm1(-n * logGross);
+    const rows = [];
+    let balance = principal;
+    let interestTotal = 0;
+    for (let t = 1; t <= n; t++) {
+      let fraction;
+      if (t === n) fraction = 1;
+      else if (method === 'bullet') fraction = 0;
+      else if (method === 'principal' || i === 0) fraction = t / n;
+      else fraction = Math.exp((t - n) * logGross) * -Math.expm1(-t * logGross) / denominator;
+      const remaining = principal - Math.round(principal * fraction);
+      const principalPart = balance - remaining;
+      const interest = toCents(balance / 100 * i);
+      rows.push({ t, opening: balance, principal: principalPart, interest, payment: principalPart + interest, closing: remaining });
+      interestTotal += interest;
+      balance = remaining;
+    }
+    const net = principal - fees;
+    const flows = [{ t: 0, amount: net / 100 }, ...rows.map(row => ({ t: row.t, amount: -row.payment / 100 }))];
+    const result = irr(flows);
+    return {
+      m, n, i, principal, fees, net, rows, flows, interestTotal,
+      paid: principal + interestTotal, method, contractEffective: annualize(i, m),
+      periodic: result.periodic, cost: annualize(result.periodic, m)
+    };
+  }
+
+  function parseFlows(input) {
+    const map = new Map();
+    const lines = input.trim().split(/\r?\n/);
+    if (!input.trim()) throw new Error('至少输入一行现金流。');
+    if (lines.length > 1000) throw new Error('最多输入 1,000 行现金流。');
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index].normalize('NFKC').trim();
+      if (!line) continue;
+      const match = line.match(/^(\d+)(?:[\s;]+\s*|,\s*)(.+)$/);
+      const label = '第 ' + (index + 1) + ' 行';
+      if (!match) throw new Error(label + '应为“期数 金额”，例如 0 -10000。');
+      const t = Number(match[1]);
+      if (!Number.isInteger(t) || t > 600) throw new Error(label + '的期数须为 0 至 600 的整数。');
+      const amount = moneyInput(match[2], -1000000000, 1000000000, label + '金额');
+      map.set(t, (map.get(t) || 0) + amount);
+    }
+    return [...map].sort((a, b) => a[0] - b[0]).map(([t, cents]) => ({ t, amount: cents / 100 }));
+  }
+
+  function verify(loanResult, quote, mode, tolerance) {
+    const m = loanResult.m;
+    const quotedPeriodic = rate(quote, mode, m);
+    const allowedBps = bounded(tolerance, 0, 100, '允许偏差');
+    const effectiveQuote = annualize(quotedPeriodic, m);
+    const difference = (loanResult.cost - effectiveQuote) * 10000;
+    const residual = npv(loanResult.flows, loanResult.periodic);
+    return {
+      effectiveQuote, difference, residual, allowedBps,
+      quoteNpv: npv(loanResult.flows, quotedPeriodic),
+      rootPass: Math.abs(residual) <= 0.01,
+      quotePass: Math.abs(difference) <= allowedBps + 1e-9
+    };
+  }
+
+  const api = { methods, moneyInput, decimal, bounded, frequency, rate, annualize, npv, irr, loan, parseFlows, verify };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.Finance = api;
+})(globalThis);
+
+</script>
+<script>
+'use strict';
+const F = Finance;
+const $ = id => document.getElementById(id);
+const yuan = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = amount => Math.abs(amount) >= 1e12 ? amount.toExponential(5) : yuan.format(Math.abs(amount) < 0.005 ? 0 : amount);
+const pct = (rate, digits = 4) => Number.isFinite(rate) ? (rate * 100).toFixed(digits) + '%' : '—';
+const moneyCents = cents => money(cents / 100);
+const loanSample = { principal: '100000', nominal: '6', periods: '24', frequency: '12', fee: '1500', method: 'annuity' };
+const valueSample = { flows: '0 -10000\n1 4000\n2 4000\n3 4000', discount: '8', rateMode: 'effective', frequency: '1', horizon: '3' };
+const periodNames = { 1: '年', 2: '半年', 4: '季', 12: '月' };
+let currentLoan;
+let currentValue;
+let activePanel = 'loan';
+let loanDirty = false;
+let valueDirty = false;
+
+function elements(formId) {
+  return $(formId).elements;
+}
+
+function data(formId) {
+  return Object.fromEntries(new FormData($(formId)));
+}
+
+function fill(formId, fields) {
+  for (const [name, value] of Object.entries(fields)) elements(formId)[name].value = value;
+}
+
+function setError(id, message) {
+  $(id).textContent = message;
+  $(id).hidden = !message;
+}
+
+function replaceContent(id, ...nodes) {
+  $(id).textContent = '';
+  $(id).append(...nodes);
+}
+
+function metrics(id, items) {
+  const cards = items.map(([label, value]) => {
+    const card = document.createElement('div');
+    card.className = 'metric';
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    const number = document.createElement('strong');
+    number.textContent = value;
+    card.append(caption, number);
+    return card;
+  });
+  replaceContent(id, ...cards);
+}
+
+function populate(id, rows) {
+  const fragment = document.createDocumentFragment();
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    row.forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      tr.append(cell);
+    });
+    fragment.append(tr);
+  });
+  replaceContent(id, fragment);
+}
+
+function activate(id, focus = false) {
+  activePanel = id;
+  for (const tab of document.querySelectorAll('[role=tab]')) {
+    const selected = tab.dataset.panel === id;
+    tab.setAttribute('aria-selected', selected);
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.dataset.panel).hidden = !selected;
+  }
+  if (focus) $('tab-' + id).focus();
+  if (id === 'check') calculateCheck();
+  redraw();
+}
+
+function redraw() {
+  if (activePanel === 'loan' && currentLoan) {
+    draw($('loanChart'), currentLoan.rows.map(row => ({ t: row.t, a: row.principal / 100, b: row.interest / 100 })), 'loan');
+  }
+  if (activePanel === 'value' && currentValue) {
+    const { rows, horizon } = currentValue;
+    const entries = Array.from({ length: horizon + 1 }, (_, t) => ({ t, a: 0, b: 0 }));
+    rows.forEach(row => { entries[row.t].a = row.pv; });
+    draw($('valueChart'), entries, 'value');
+  }
+}
+
+function draw(canvas, entries, type) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const dpi = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * dpi);
+  canvas.height = Math.round(height * dpi);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpi, dpi);
+  const left = 59, right = width - 10, top = 12, bottom = height - 24;
+  const max = Math.max(0, ...entries.map(row => row.a + row.b));
+  const min = Math.min(0, ...entries.map(row => row.a));
+  const scale = Math.max(max, -min, 1);
+  const range = max / scale - min / scale || 1;
+  const y = amount => top + (max / scale - amount / scale) * (bottom - top) / range;
+  const spacing = (right - left) / entries.length;
+  const barWidth = Math.min(29, Math.max(0.45, spacing * 0.69));
+  const compact = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 });
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const ticks = max === min ? [0] : [max, max * 0.5, 0, min * 0.5, min];
+  for (const v of new Set(ticks)) {
+    ctx.strokeStyle = v === 0 ? '#9eb9af' : '#e7eeea';
+    ctx.beginPath();
+    ctx.moveTo(left, y(v));
+    ctx.lineTo(right, y(v));
+    ctx.stroke();
+    ctx.fillStyle = '#526c64';
+    ctx.fillText((Math.abs(v) >= 1e12 ? v.toExponential(1) : compact.format(v)), left - 7, Math.max(6, y(v)));
+  }
+  for (const [k, row] of entries.entries()) {
+    const x = left + (k + 0.5) * spacing - barWidth / 2;
+    if (row.a) {
+      ctx.fillStyle = row.a > 0 ? '#168671' : '#c5833b';
+      ctx.fillRect(x, Math.min(y(0), y(row.a)), barWidth, Math.abs(y(0) - y(row.a)));
+    }
+    if (type === 'loan' && row.b) {
+      ctx.fillStyle = '#c5833b';
+      ctx.fillRect(x, y(row.a + row.b), barWidth, y(row.a) - y(row.a + row.b));
+    }
+  }
+  ctx.fillStyle = '#526c64';
+  ctx.textAlign = 'center';
+  const maxLabels = Math.min(7, Math.max(2, Math.floor((right - left) / 56)));
+  const indices = Array.from({ length: maxLabels }, (_, k) => Math.round(k * (entries.length - 1) / (maxLabels - 1)));
+  for (const index of new Set(indices)) {
+    const x = left + (index + 0.5) * spacing;
+    ctx.fillText('第' + entries[index].t + '期', Math.max(left + 12, Math.min(right - 14, x)), height - 9);
+  }
+}
+
+function calculateLoan() {
+  try {
+    const result = F.loan(data('loanForm'));
+    currentLoan = result;
+    loanDirty = false;
+    setError('loanError', '');
+    for (const id of ['goCheck', 'exportLoan', 'importLoan', 'fillCost']) $(id).disabled = false;
+    const { rows, method, n, m, paid, net, cost, interestTotal, principal } = result;
+    $('loanSummary').textContent = F.methods[method] + ' · 每' + periodNames[m] + '还款 · ' + n + ' 期';
+    metrics('loanMetrics', [['实际到账（元）', moneyCents(net)], ['应还合计（元）', moneyCents(paid)], ['实际融资成本（有效年率）', pct(cost)]]);
+    $('loanNote').textContent = '首期 ' + moneyCents(rows[0].payment) + ' 元 · 末期 ' + moneyCents(rows[rows.length - 1].payment) + ' 元 · 总利息 ' + moneyCents(interestTotal) + ' 元';
+    populate('loanTable', rows.map(r => [r.t, moneyCents(r.opening), moneyCents(r.principal), moneyCents(r.interest), moneyCents(r.payment), moneyCents(r.closing)]));
+    populate('loanTotals', [['合计', '—', moneyCents(principal), moneyCents(interestTotal), moneyCents(paid), '—']]);
+    redraw();
+    return true;
+  } catch (error) {
+    setError('loanError', error.message);
+    return false;
+  }
+}
+
+function calculateValue() {
+  try {
+    const input = data('valueForm');
+    const flows = F.parseFlows(input.flows);
+    const m = F.frequency(input.frequency);
+    const periodic = F.rate(input.discount, input.rateMode, m);
+    const horizon = F.bounded(input.horizon, 0, 600, '终值时点');
+    if (!Number.isInteger(horizon) || horizon < flows[flows.length - 1].t) throw new Error('终值时点须为整数，且不能早于最后一笔现金流。');
+    const factorAt = t => Math.exp(-t * Math.log1p(periodic));
+    const rows = flows.map(({ t, amount }) => ({ t, amount, factor: factorAt(t), pv: amount * factorAt(t) }));
+    const present = F.npv(flows, periodic);
+    const future = present / factorAt(horizon);
+    if (![present, future, ...rows.flatMap(row => [row.factor, row.pv])].every(Number.isFinite)) throw new Error('折现率与期数的组合超出计算范围，请缩短估值期限或调整利率。');
+    const solved = F.irr(flows);
+    const effectiveIrr = F.annualize(solved.periodic, m);
+    const residual = solved.periodic === undefined ? NaN : F.npv(flows, solved.periodic);
+    const showIrr = Number.isFinite(effectiveIrr) && Math.abs(residual) <= 0.01;
+    currentValue = { rows, horizon };
+    valueDirty = false;
+    $('exportValue').disabled = false;
+    setError('valueError', '');
+    $('valueSummary').textContent = '每' + periodNames[m] + '折现率 ' + pct(periodic) + ' · 终值时点为第 ' + horizon + ' 期';
+    metrics('valueMetrics', [['第 0 期净现值（元）', money(present)], ['第 ' + horizon + ' 期终值（元）', money(future)], ['现金流 IRR（有效年率）', showIrr ? pct(effectiveIrr) : '—']]);
+    $('valueNote').textContent = showIrr ? '周期 IRR 为 ' + pct(solved.periodic, 6) + '。按该利率复算，NPV 残差 ' + residual.toExponential(2) + ' 元。' : (solved.reason || 'IRR 的年化结果或残差超出可靠显示范围。');
+    populate('valueTable', rows.map(r => [r.t, money(r.amount), r.factor.toPrecision(8), money(r.pv)]));
+    redraw();
+    return true;
+  } catch (error) {
+    setError('valueError', error.message);
+    return false;
+  }
+}
+
+function calculateCheck() {
+  const status = $('quoteStatus');
+  try {
+    if (!currentLoan) throw new Error('请先生成还款计划。');
+    if (loanDirty) throw new Error('贷款参数有改动，请先重新生成还款计划。');
+    const { quote, quoteMode, tolerance } = data('checkForm');
+    const check = F.verify(currentLoan, quote, quoteMode, tolerance);
+    if (!Number.isFinite(check.quoteNpv)) throw new Error('报价贴现下的净现值超出可显示范围，请检查报价及贷款期数。');
+    const { effectiveQuote, difference, residual, quoteNpv, allowedBps, rootPass, quotePass } = check;
+    setError('checkError', '');
+    status.hidden = false;
+    status.classList.toggle('fail', !(rootPass && quotePass));
+    status.textContent = !rootPass ? '求根复算未通过' : quotePass ? '报价在容差内' : '报价超出容差';
+    const { net, m, n, cost, periodic, contractEffective } = currentLoan;
+    $('checkSource').textContent = '当前计划：' + F.methods[currentLoan.method] + ' · ' + n + ' 期 · 每' + periodNames[m] + '还款 · 实收 ' + moneyCents(net) + ' 元';
+    metrics('checkMetrics', [['实际融资成本', pct(cost)], ['报价有效年率', pct(effectiveQuote)], ['差值（基点）', difference.toFixed(2)]]);
+    const items = [
+      ['合同名义率的有效年化', pct(contractEffective, 6)],
+      ['现金流周期 IRR', pct(periodic, 8)],
+      ['按周期 IRR 复算的 NPV', (residual === 0 ? '0' : residual.toExponential(3)) + ' 元 / ' + (rootPass ? '通过' : '未通过')],
+      ['按报价折现的借款人 NPV', money(quoteNpv) + ' 元'],
+      ['报价允许偏差', '±' + allowedBps + ' 基点']
+    ];
+    const details = items.map(([key, value]) => {
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      const desc = document.createElement('dd');
+      term.textContent = key;
+      desc.textContent = value;
+      row.append(term, desc);
+      return row;
+    });
+    replaceContent('checkDetails', ...details);
+    $('checkExplain').textContent = '先核对求根残差是否在 ±0.01 元内，再比较有效年率差。扣费减少第 0 期实收，但不改变合同还款表。报价 NPV 按借款人视角展示。';
+  } catch (error) {
+    setError('checkError', error.message);
+    status.hidden = true;
+    replaceContent('checkMetrics');
+    replaceContent('checkDetails');
+    $('checkSource').textContent = '校验引用最近一次生成的有效还款计划。';
+    $('checkExplain').textContent = '修正输入后重新校验。';
+  }
+}
+
+function download(name, lines) {
+  const csv = '\uFEFF' + lines.map(row => row.join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function bindForm(form, handler) {
+  $(form).addEventListener('submit', event => {
+    event.preventDefault();
+    handler();
+  });
+}
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+tabs.forEach((tab, k) => {
+  tab.addEventListener('click', () => activate(tab.dataset.panel));
+  tab.addEventListener('keydown', event => {
+    const offset = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (offset === undefined && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (k + offset + tabs.length) % tabs.length;
+    activate(tabs[next].dataset.panel, true);
+  });
+});
+bindForm('loanForm', calculateLoan);
+bindForm('valueForm', calculateValue);
+bindForm('checkForm', calculateCheck);
+$('loanForm').addEventListener('input', () => {
+  loanDirty = true;
+  setError('loanError', '参数已编辑，下方仍是上一次结果。请重新生成。');
+  for (const id of ['goCheck', 'exportLoan', 'importLoan', 'fillCost']) $(id).disabled = true;
+});
+$('valueForm').addEventListener('input', () => {
+  valueDirty = true;
+  setError('valueError', '参数已编辑，下方仍是上一次结果。请重新计算。');
+  $('exportValue').disabled = true;
+});
+$('checkForm').addEventListener('input', calculateCheck);
+$('loanSample').addEventListener('click', () => { fill('loanForm', loanSample); calculateLoan(); });
+$('valueSample').addEventListener('click', () => { fill('valueForm', valueSample); calculateValue(); });
+$('goCheck').addEventListener('click', () => activate('check', true));
+$('backLoan').addEventListener('click', () => activate('loan', true));
+$('importLoan').addEventListener('click', () => {
+  if (!currentLoan || loanDirty) return;
+  const { flows, i, m, n } = currentLoan;
+  fill('valueForm', {
+    flows: flows.map(row => row.t + ' ' + row.amount.toFixed(2)).join('\n'),
+    frequency: m, horizon: n, discount: (i * m * 100).toFixed(9), rateMode: 'nominal'
+  });
+  calculateValue();
+});
+$('fillCost').addEventListener('click', () => {
+  if (!currentLoan || loanDirty) return;
+  const quote = currentLoan.cost * 100;
+  if (!Number.isFinite(quote) || quote > 300) {
+    setError('checkError', '测算成本超出报价输入范围，无法自动填入。');
+    return;
+  }
+  fill('checkForm', { quote: quote.toFixed(9), quoteMode: 'effective' });
+  calculateCheck();
+});
+$('exportLoan').addEventListener('click', () => {
+  if (!currentLoan || loanDirty) return;
+  const cols = ['t', 'opening', 'principal', 'interest', 'payment', 'closing'];
+  const rows = currentLoan.rows.map(row => cols.map(key => key === 't' ? row.t : (row[key] / 100).toFixed(2)));
+  download('还款计划.csv', [['期数', '期初本金', '偿还本金', '利息', '应还合计', '期末本金'], ...rows]);
+});
+$('exportValue').addEventListener('click', () => {
+  if (!currentValue || valueDirty) return;
+  const rows = currentValue.rows.map(row => [row.t, row.amount.toFixed(2), row.factor.toPrecision(12), row.pv.toFixed(2)]);
+  download('现金流估值.csv', [['期数', '净现金流', '折现因子', '现值'], ...rows]);
+});
+
+new ResizeObserver(redraw).observe(document.querySelector('main'));
+calculateLoan();
+calculateValue();
+
+</script>
+</body>
+</html>
